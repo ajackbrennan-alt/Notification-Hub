@@ -7,7 +7,7 @@ namespace NotificationHub;
 public sealed class HistoryStore
 {
     private const int MaxItems = 2000;
-    private static readonly string Folder = Path.Combine(
+    public static readonly string Folder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NotificationHub");
     private static readonly string FilePath = Path.Combine(Folder, "history.json");
 

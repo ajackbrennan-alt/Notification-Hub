@@ -44,24 +44,54 @@ public partial class MainWindow : Window
         };
 
         SourceInitialized += (_, _) => UseDarkTitleBar();
-        Loaded += async (_, _) =>
-        {
-            _loading = false;
-            UpdateClock();
-            _clockTimer.Tick += (_, _) => UpdateClock();
-            _clockTimer.Start();
-
-            Refresh();
-            _ = UpdateWeatherAsync();
-            _weatherTimer.Tick += async (_, _) => await UpdateWeatherAsync();
-            _weatherTimer.Start();
-
-            await StartSourceAsync();
-            _pollTimer.Tick += async (_, _) => await PollAsync();
-            _pollTimer.Start();
-        };
+        Loaded += async (_, _) => await InitAsync();
         Activated += (_, _) => { _unseen = 0; Title = "Notification Hub"; };
-        Closing += (_, _) => _store.Save(_data);
+        Closing += (_, e) =>
+        {
+            _store.Save(_data);
+            if (_quitting) return;
+            e.Cancel = true; // keep running in the tray
+            Hide();
+            HiddenToTray?.Invoke();
+        };
+    }
+
+    /// <summary>Raised when the window is closed but the app keeps running in the tray.</summary>
+    public event Action? HiddenToTray;
+
+    private bool _initialized, _quitting;
+
+    /// <summary>Start without showing the window (used when Windows starts the app).</summary>
+    public async void StartHidden()
+    {
+        new WindowInteropHelper(this).EnsureHandle();
+        await InitAsync();
+    }
+
+    public void SaveAndQuit()
+    {
+        _quitting = true;
+        _store.Save(_data);
+        Close();
+    }
+
+    private async Task InitAsync()
+    {
+        if (_initialized) return;
+        _initialized = true;
+        _loading = false;
+        UpdateClock();
+        _clockTimer.Tick += (_, _) => UpdateClock();
+        _clockTimer.Start();
+
+        Refresh();
+        _ = UpdateWeatherAsync();
+        _weatherTimer.Tick += async (_, _) => await UpdateWeatherAsync();
+        _weatherTimer.Start();
+
+        await StartSourceAsync();
+        _pollTimer.Tick += async (_, _) => await PollAsync();
+        _pollTimer.Start();
     }
 
     // ---------- Clock & weather ----------
@@ -251,7 +281,7 @@ public partial class MainWindow : Window
 
     private void Manage_Click(object sender, RoutedEventArgs e) => ManagePopup.IsOpen = !ManagePopup.IsOpen;
 
-    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+    private void Close_Click(object sender, RoutedEventArgs e) => Close(); // hides to tray
 
     private void ClearAll_Click(object sender, RoutedEventArgs e)
     {

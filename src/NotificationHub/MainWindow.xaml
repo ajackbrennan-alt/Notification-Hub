@@ -4,7 +4,7 @@
         xmlns:local="clr-namespace:NotificationHub"
         Title="Notification Hub" Height="860" Width="1360" MinWidth="980" MinHeight="600"
         Foreground="#F2F2F5" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="15"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen" Icon="AppIcon.ico">
 
     <Window.Background>
         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -134,7 +134,7 @@
             <DockPanel>
                 <!-- Header -->
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
-                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="22,0,0,0" ToolTip="Close"
+                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="22,0,0,0" ToolTip="Hide to tray"
                             VerticalAlignment="Center" Click="Close_Click"/>
                     <Button DockPanel.Dock="Right" Content="Clear All" Style="{StaticResource Pill}" Click="ClearAll_Click" VerticalAlignment="Center"/>
                     <Border Width="64" Height="64" CornerRadius="18" Background="#3A3B40" BorderBrush="#4C4D53" BorderThickness="1">
